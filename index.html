@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University of Otago Medical Question Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #388e3c;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-stats {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .filters {
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-weight: bold;
+            padding: 10px;
+            margin: 15px 0 10px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .reviewed-label {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .experimental-label {
+            background: #fff3e0;
+            color: #d84315;
+        }
+
+        .category-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .category-pill {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .category-pill:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .category-pill.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            flex: 1;
+        }
+
+        .stat-box h3 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-logout {
+            background: #f44336;
+            color: white;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+
+        .btn-hint {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        .question-category {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .question-stem {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-image {
+            max-width: 100%;
+            margin: 20px auto;
+            display: block;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .question-image:hover {
+            transform: scale(1.02);
+        }
+
+        .options {
+            margin: 20px 0;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .option.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+
+        .option-letter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .option.selected .option-letter {
+            background: #2196f3;
+        }
+
+        .option.correct .option-letter {
+            background: #4caf50;
+        }
+
+        .option.incorrect .option-letter {
+            background: #f44336;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .hint-box {
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .hint-box.show {
+            display: block;
+        }
+
+        .hint-box h4 {
+            color: #f57c00;
+            margin-bottom: 10px;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .explanation-box {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-box h4 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .explanation-box p {
+            color: #0d47a1;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .results-card {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .user-info {
+                position: static;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 University of Otago Medical Question Bank</h1>
+            <p>Evidence-Based Practice Questions</p>
+        </div>
+
+        <!-- User info (hidden when not logged in) -->
+        <div class="user-info hidden" id="userInfo">
+            <span id="usernameDisplay"></span>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Authentication Screen -->
+        <div class="card auth-container" id="authScreen">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginUsername">Username or Email</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <div id="loginError" class="error-message"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Login</button>
+            </form>
+
+            <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="registerUsername">Username</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password (min 6 characters)</label>
+                    <input type="password" id="registerPassword" minlength="6" required>
+                </div>
+                <div id="registerError" class="error-message"></div>
+                <div id="registerSuccess" class="success-message"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Register</button>
+            </form>
+        </div>
+
+        <!-- Start Screen -->
+        <div class="card hidden" id="startScreen">
+            <div class="user-stats" id="userStats">
+                <div class="stat-card">
+                    <h4 id="totalAnswered">0</h4>
+                    <p>Questions Answered</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="correctAnswers">0</h4>
+                    <p>Correct Answers</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="accuracyRate">0%</h4>
+                    <p>Accuracy Rate</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="totalSessions">0</h4>
+                    <p>Quiz Sessions</p>
+                </div>
+            </div>
+            
+            <h2 style="margin-bottom: 20px;">Select Categories</h2>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Loading questions...</p>
+            </div>
+            
+            <div id="categoryContainer" class="hidden"></div>
+
+            <div class="stats hidden" id="statsDisplay">
+                <div class="stat-box">
+                    <h3 id="totalQuestions">0</h3>
+                    <p>Total Questions</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="selectedCount">0</h3>
+                    <p>Selected</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-primary" onclick="startQuiz()" id="startBtn">Start Quiz</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">Reset Filters</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="card hidden" id="quizScreen">
+            <div class="question-header">
+                <div class="question-number" id="questionNumber"></div>
+                <span class="question-category" id="questionCategory"></span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-stem" id="questionStem"></div>
+
+            <div class="action-buttons">
+                <button class="btn btn-hint" onclick="toggleHint()" id="hintBtn">💡 Show Hint</button>
+                <button class="btn btn-primary" onclick="submitAnswer()" id="submitBtn">Submit Answer</button>
+            </div>
+
+            <div class="hint-box" id="hintBox">
+                <h4>💡 Clinical Hint</h4>
+                <p id="hintText"></p>
+            </div>
+
+            <div class="options" id="optionsContainer"></div>
+
+            <div class="feedback" id="feedbackBox"></div>
+
+            <div class="explanation-box" id="explanationBox">
+                <h4>📚 Detailed Explanation</h4>
+                <p id="explanationText"></p>
+                <div id="resourceLinks"></div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn">← Previous</button>
+                <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Next →</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="card results-card hidden" id="resultsScreen">
+            <h2>Quiz Complete!</h2>
+            <div class="score-display" id="scoreDisplay">0%</div>
+            <p id="resultsDetails"></p>
+            <div style="margin-top: 30px;">
+                <button class="btn btn-primary" onclick="reviewAnswers()">Review Answers</button>
+                <button class="btn btn-secondary" onclick="startNewQuiz()">Start New Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API configuration
+        const API_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3000/api' 
+            : '/api';
+        
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let allQuestions = [];
+        let filteredQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let hintShown = false;
+        let selectedCategories = new Set();
+        let currentSessionId = null;
+        let imageMap = {};
+
+        // Authentication functions
+        function switchAuthTab(tab) {
+            const tabs = document.querySelectorAll('.auth-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+                
+                token = data.token;
+                currentUser = data.user;
+                localStorage.setItem('token', token);
+                
+                errorDiv.textContent = '';
+                showMainApp();
+            } catch (error) {
+                errorDiv.textContent = error.message;
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const errorDiv = document.getElementById('registerError');
+            const successDiv = document.getElementById('registerSuccess');
+            
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Registration failed');
+                }
+                
+                token = data.token;
+                currentUser = data.user;
+                localStorage.setItem('token', token);
+                
+                errorDiv.textContent = '';
+                successDiv.textContent = 'Registration successful!';
+                
+                setTimeout(() => {
+                    showMainApp();
+                }, 1000);
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                successDiv.textContent = '';
+            }
+        }
+
+        function logout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            location.reload();
+        }
+
+        async function showMainApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('usernameDisplay').textContent = `Welcome, ${currentUser.username}!`;
+            
+            await loadUserStats();
+            await loadQuestions();
+        }
+
+        async function loadUserStats() {
+            try {
+                const [profile, stats] = await Promise.all([
+                    fetch(`${API_URL}/profile`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    fetch(`${API_URL}/stats`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    })
+                ]);
+                
+                const profileData = await profile.json();
+                const statsData = await stats.json();
+                
+                document.getElementById('totalAnswered').textContent = statsData.unique_questions_answered || 0;
+                document.getElementById('correctAnswers').textContent = statsData.total_correct || 0;
+                document.getElementById('accuracyRate').textContent = `${statsData.accuracy_percentage || 0}%`;
+                document.getElementById('totalSessions').textContent = profileData.total_sessions || 0;
+            } catch (error) {
+                console.error('Failed to load user stats:', error);
+            }
+        }
+
+        async function loadQuestions() {
+            try {
+                const response = await fetch(`${API_URL}/questions`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load questions');
+                }
+                
+                allQuestions = await response.json();
+                
+                // Map images
+                imageMap = {
+                    1112: 'march-rkt-img_q10-chemistry.png',
+                    1114: 'march-rkt-img_eczema.png',
+                    1162: 'march-rkt-img_q60.png',
+                    1151: 'march-rkt-img_q49.png',
+                    1107: 'march-rkt-img_rkt-q8-bone-xray.png',
+                    1119: 'march-rkt-img_q17.png',
+                    1131: 'march-rkt-img_q29.png',
+                    1127: 'march-rkt-img_q25.png',
+                    1135: 'march-rkt-img_q33.png',
+                    1148: 'march-rkt-img_q46.png',
+                    1158: 'march-rkt-img_q56.png',
+                    1159: 'march-rkt-img_q57.png'
+                };
+                
+                // Add image paths to questions
+                allQuestions.forEach(q => {
+                    if (imageMap[q['Q#']]) {
+                        q.image = imageMap[q['Q#']];
+                    }
+                });
+                
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                document.getElementById('categoryContainer').classList.remove('hidden');
+                document.getElementById('statsDisplay').classList.remove('hidden');
+                
+                displayCategories();
+            } catch (error) {
+                console.error('Failed to load questions:', error);
+                alert('Failed to load questions. Please try again.');
+            }
+        }
+
+        function displayCategories() {
+            const categories = [...new Set(allQuestions.map(q => q.Category || q.category))];
+            const container = document.getElementById('categoryContainer');
+            
+            let html = '<div class="category-pills">';
+            categories.forEach(cat => {
+                const count = allQuestions.filter(q => (q.Category || q.category) === cat).length;
+                html += `
+                    <div class="category-pill" onclick="toggleCategory('${cat}')" data-category="${cat}">
+                        ${cat} (${count})
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+            updateStats();
+        }
+
+        function toggleCategory(category) {
+            const pill = document.querySelector(`[data-category="${category}"]`);
+            
+            if (selectedCategories.has(category)) {
+                selectedCategories.delete(category);
+                pill.classList.remove('active');
+            } else {
+                selectedCategories.add(category);
+                pill.classList.add('active');
+            }
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const filtered = selectedCategories.size === 0 
+                ? allQuestions 
+                : allQuestions.filter(q => selectedCategories.has(q.Category || q.category));
+            
+            document.getElementById('totalQuestions').textContent = allQuestions.length;
+            document.getElementById('selectedCount').textContent = filtered.length;
+        }
+
+        function resetFilters() {
+            selectedCategories.clear();
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                pill.classList.remove('active');
+            });
+            updateStats();
+        }
+
+        async function startQuiz() {
+            filteredQuestions = selectedCategories.size === 0 
+                ? [...allQuestions] 
+                : allQuestions.filter(q => selectedCategories.has(q.Category || q.category));
+
+            if (filteredQuestions.length === 0) {
+                alert('Please select at least one category!');
+                return;
+            }
+
+            // Shuffle questions
+            filteredQuestions.sort(() => Math.random() - 0.5);
+            
+            currentQuestionIndex = 0;
+            userAnswers = new Array(filteredQuestions.length).fill(null);
+            
+            // Create session
+            try {
+                const response = await fetch(`${API_URL}/sessions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        categories: Array.from(selectedCategories),
+                        totalQuestions: filteredQuestions.length
+                    })
+                });
+                
+                const data = await response.json();
+                currentSessionId = data.sessionId;
+            } catch (error) {
+                console.error('Failed to create session:', error);
+            }
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = filteredQuestions[currentQuestionIndex];
+            const qNum = question['Q#'];
+            
+            // Reset state
+            hintShown = false;
+            document.getElementById('hintBtn').textContent = '💡 Show Hint';
+            document.getElementById('hintBox').classList.remove('show');
+            document.getElementById('feedbackBox').classList.remove('show');
+            document.getElementById('explanationBox').classList.remove('show');
+            document.getElementById('submitBtn').disabled = false;
+
+            // Update header
+            document.getElementById('questionNumber').textContent = 
+                `Question ${currentQuestionIndex + 1} of ${filteredQuestions.length} (Q#${qNum})`;
+            document.getElementById('questionCategory').textContent = question.Category || question.category;
+
+            // Progress bar
+            const progress = ((currentQuestionIndex + 1) / filteredQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Question text
+            let stemHtml = question['Question Stem'];
+            
+            // Add image if exists
+            if (question.image) {
+                stemHtml += `<img src="${question.image}" class="question-image" onclick="window.open('${question.image}', '_blank')" alt="Question image">`;
+            }
+            
+            document.getElementById('questionStem').innerHTML = stemHtml;
+
+            // Hint
+            document.getElementById('hintText').textContent = 'Consider the clinical presentation and differential diagnoses.';
+
+            // Explanation
+            document.getElementById('explanationText').textContent = 'Detailed explanation will be shown after submitting your answer.';
+
+            // Options
+            const options = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+            let optionsHtml = '';
+            
+            options.forEach(opt => {
+                const text = question[opt];
+                if (text && text !== null && text !== 'null' && text !== 'NaN' && text !== '') {
+                    optionsHtml += `
+                        <div class="option" onclick="selectOption('${opt}')" data-option="${opt}">
+                            <div class="option-letter">${opt}</div>
+                            <div>${text}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('optionsContainer').innerHTML = optionsHtml;
+
+            // Restore previous answer if exists
+            if (userAnswers[currentQuestionIndex]) {
+                const selected = userAnswers[currentQuestionIndex].selected;
+                if (selected) {
+                    document.querySelector(`[data-option="${selected}"]`)?.classList.add('selected');
+                }
+                if (userAnswers[currentQuestionIndex].submitted) {
+                    showFeedback();
+                }
+            }
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === filteredQuestions.length - 1 ? 'Finish' : 'Next →';
+        }
+
+        function selectOption(option) {
+            if (userAnswers[currentQuestionIndex]?.submitted) return;
+
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            document.querySelector(`[data-option="${option}"]`).classList.add('selected');
+
+            userAnswers[currentQuestionIndex] = {
+                selected: option,
+                submitted: false,
+                hintUsed: hintShown
+            };
+        }
+
+        function toggleHint() {
+            hintShown = !hintShown;
+            const hintBox = document.getElementById('hintBox');
+            const hintBtn = document.getElementById('hintBtn');
+
+            if (hintShown) {
+                hintBox.classList.add('show');
+                hintBtn.textContent = '💡 Hide Hint';
+                if (userAnswers[currentQuestionIndex]) {
+                    userAnswers[currentQuestionIndex].hintUsed = true;
+                }
+            } else {
+                hintBox.classList.remove('show');
+                hintBtn.textContent = '💡 Show Hint';
+            }
+        }
+
+        async function submitAnswer() {
+            if (!userAnswers[currentQuestionIndex] || !userAnswers[currentQuestionIndex].selected) {
+                alert('Please select an answer!');
+                return;
+            }
+
+            const question = filteredQuestions[currentQuestionIndex];
+            const selectedAnswer = userAnswers[currentQuestionIndex].selected;
+            const correctAnswer = question.Answer;
+            const isCorrect = selectedAnswer === correctAnswer;
+
+            userAnswers[currentQuestionIndex].submitted = true;
+            userAnswers[currentQuestionIndex].isCorrect = isCorrect;
+
+            // Save progress to server
+            try {
+                await fetch(`${API_URL}/progress`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        questionId: question['Q#'],
+                        answer: selectedAnswer,
+                        isCorrect: isCorrect,
+                        hintUsed: userAnswers[currentQuestionIndex].hintUsed
+                    })
+                });
+            } catch (error) {
+                console.error('Failed to save progress:', error);
+            }
+
+            showFeedback();
+        }
+
+        function showFeedback() {
+            const question = filteredQuestions[currentQuestionIndex];
+            const userAnswer = userAnswers[currentQuestionIndex];
+            const correctAnswer = question.Answer;
+
+            document.getElementById('submitBtn').disabled = true;
+
+            // Mark options
+            document.querySelectorAll('.option').forEach(opt => {
+                const optLetter = opt.dataset.option;
+                if (optLetter === correctAnswer) {
+                    opt.classList.add('correct');
+                } else if (optLetter === userAnswer.selected && !userAnswer.isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            // Show feedback
+            const feedbackBox = document.getElementById('feedbackBox');
+            if (userAnswer.isCorrect) {
+                feedbackBox.className = 'feedback correct show';
+                feedbackBox.textContent = '✓ Correct! Well done!';
+            } else {
+                feedbackBox.className = 'feedback incorrect show';
+                feedbackBox.textContent = `✗ Incorrect. The correct answer is ${correctAnswer}.`;
+            }
+
+            // Show explanation
+            document.getElementById('explanationBox').classList.add('show');
+        }
+
+        async function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        async function nextQuestion() {
+            if (currentQuestionIndex < filteredQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                await showResults();
+            }
+        }
+
+        async function showResults() {
+            const totalQuestions = filteredQuestions.length;
+            const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+            // Update session
+            if (currentSessionId) {
+                try {
+                    await fetch(`${API_URL}/sessions/${currentSessionId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            correctAnswers: correctCount,
+                            completedQuestions: totalQuestions,
+                            isComplete: true
+                        })
+                    });
+                } catch (error) {
+                    console.error('Failed to update session:', error);
+                }
+            }
+
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            document.getElementById('scoreDisplay').textContent = `${percentage}%`;
+            document.getElementById('resultsDetails').textContent = 
+                `You got ${correctCount} out of ${totalQuestions} questions correct.`;
+        }
+
+        function reviewAnswers() {
+            currentQuestionIndex = 0;
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            displayQuestion();
+        }
+
+        function startNewQuiz() {
+            location.reload();
+        }
+
+        // Check if user is already logged in
+        window.onload = async function() {
+            if (token) {
+                try {
+                    const response = await fetch(`${API_URL}/profile`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        const profile = await response.json();
+                        currentUser = { username: profile.username, email: profile.email };
+                        showMainApp();
+                    } else {
+                        token = null;
+                        localStorage.removeItem('token');
+                    }
+                } catch (error) {
+                    console.error('Failed to verify token:', error);
+                    token = null;
+                    localStorage.removeItem('token');
+                }
+            }
+        };
+    </script>
+</body>
+</html>
